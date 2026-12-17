@@ -1,0 +1,119 @@
+{
+  "info": {
+    "name": "Gramaty Egypt Gold Price API",
+    "description": "Free JSON API for gold prices in Egypt (EGP/gram, every karat and the gold pound): live every minute during market hours, and a daily archive since 2016-03-03. No key.\n\nDocs: https://gramaty.app/api · OpenAPI: https://api.gramaty.app/openapi.json · Data license CC BY 4.0: credit \"Gramaty (gramaty.app)\" and link the canonical_page in each file.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "https://api.gramaty.app/v1"
+    },
+    {
+      "key": "user_agent",
+      "value": "my-app/1.0 (you@example.com)"
+    },
+    {
+      "key": "yyyy",
+      "value": "2026"
+    },
+    {
+      "key": "mm",
+      "value": "12"
+    },
+    {
+      "key": "dd",
+      "value": "14"
+    },
+    {
+      "key": "saturday",
+      "value": "12"
+    }
+  ],
+  "item": [
+    {
+      "name": "Live price",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "{{user_agent}}"
+          }
+        ],
+        "url": "{{base}}/latest.json",
+        "description": "Every karat and the gold pound, buy and sell, checked every minute during market hours (11 am to midnight, Cairo). Cache: 1 minute."
+      }
+    },
+    {
+      "name": "Archive index",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "{{user_agent}}"
+          }
+        ],
+        "url": "{{base}}/archive/index.json",
+        "description": "Available years with their 21k summary, and the URL templates. Cache: 10 minutes."
+      }
+    },
+    {
+      "name": "A year",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "{{user_agent}}"
+          }
+        ],
+        "url": "{{base}}/archive/{{yyyy}}.json",
+        "description": "Open/high/low/close per karat for the year, and each month."
+      }
+    },
+    {
+      "name": "A month",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "{{user_agent}}"
+          }
+        ],
+        "url": "{{base}}/archive/{{yyyy}}/{{mm}}.json",
+        "description": "The month and every day in it; each day has page_url (its Gramaty page)."
+      }
+    },
+    {
+      "name": "A day",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "{{user_agent}}"
+          }
+        ],
+        "url": "{{base}}/archive/{{yyyy}}/{{mm}}/{{dd}}.json",
+        "description": "One day: every karat, and the change from the previous close. Never changes once published."
+      }
+    },
+    {
+      "name": "A week",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "{{user_agent}}"
+          }
+        ],
+        "url": "{{base}}/archive/{{yyyy}}/{{mm}}/{{saturday}}/week.json",
+        "description": "A Sunday-Saturday week; the date is its Saturday."
+      }
+    }
+  ]
+}

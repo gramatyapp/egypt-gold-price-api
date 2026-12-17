@@ -19,3 +19,5 @@ if __name__ == "__main__":
     pound = d["prices"]["gold_pound"]
     print(f"gold pound  buy {pound['buy']:,}  sell {pound['sell']:,}  EGP")
     print("checked at", d["checked_at"], "-", d["attribution"]["text_en"])
+    # The same numbers on a page you can link to (comparisons and the archive are there too)
+    print("page:", d["canonical_page"])
