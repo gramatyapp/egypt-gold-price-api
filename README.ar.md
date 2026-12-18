@@ -19,7 +19,7 @@
 
 | أنت | ابدأ من |
 |---|---|
-| صاحب موقع أو مدونة | [إضافة WordPress](examples/wordpress/gramaty-gold-price.php) (`[gramaty_gold]`) |
+| صاحب موقع أو مدونة | [إضافة WordPress](examples/wordpress/gramaty-gold-price.php) (`[gramaty_gold]`)، أو [رسم بياني للأسعار](examples/chart.html) لأي صفحة (`<div>` واحد وسكربت واحد، بلا مكتبات) |
 | صحفي أو باحث | صفحة كل يوم على جراماتي، و[صيغة الاستشهاد الجاهزة](#الاستشهاد-بجراماتي) |
 | تعمل على جدول | [Google Sheets](examples/google-sheets.gs) (`=GRAMATY("21")`) أو [Excel Power Query](examples/excel-month.pq) |
 | مطوّر | [curl](examples/curl.sh) و[Python](examples/latest.py) و[JavaScript](examples/latest.mjs) و[`openapi.json`](openapi.json) و[Postman](postman/gramaty.postman_collection.json) |

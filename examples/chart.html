@@ -1,0 +1,100 @@
+<!doctype html>
+<!--
+  Gold price chart for any web page, from the Gramaty API (https://gramaty.app/api).
+  No library, no key, no build step: copy the <div> and the <script> into your page.
+
+  data-file   a year ("2025") or a month ("2025/12"): a year draws each month's close, a month each day's close
+  data-karat  24, 22, 21 (default), 18, 14 or gold_pound
+  data-lang   ar (default) or en
+
+  The "Source: Gramaty" link under the chart is required by the data license (CC BY 4.0). Please keep it.
+  Data: https://api.gramaty.app/v1/archive/ (static JSON, CORS open). Code: MIT.
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سعر الذهب في مصر - رسم بياني من جراماتي</title>
+</head>
+<body style="font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px">
+<style>.gramaty-chart{margin-bottom:32px}</style>
+
+<div class="gramaty-chart" data-file="2025" data-karat="21" data-lang="ar"></div>
+<div class="gramaty-chart" data-file="2025/12" data-karat="24" data-lang="en"></div>
+
+<script>
+(() => {
+  const API = 'https://api.gramaty.app/v1/archive/';
+  const KARATS = ['24', '22', '21', '18', '14', 'gold_pound'];
+  const SVG = 'http://www.w3.org/2000/svg';
+  const H = 300, PAD = { top: 24, right: 16, bottom: 34, left: 64 };
+  const T = {
+    ar: { karat: (k) => (k === 'gold_pound' ? 'الجنيه الذهب' : `عيار ${k}`), title: (k, f, m) => `سعر الذهب ${k} في ${f} (${m ? 'إغلاق كل شهر' : 'إغلاق كل يوم'})`, unit: 'جنيه', fail: 'تعذّر تحميل الأسعار' },
+    en: { karat: (k) => (k === 'gold_pound' ? 'Gold pound' : `${k}k gold`), title: (k, f, m) => `${k} price in Egypt, ${f} (${m ? 'monthly close' : 'daily close'})`, unit: 'EGP', fail: 'Could not load the prices' },
+  };
+  const el = (ns, tag, attrs, text) => {
+    const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  function draw(box) {
+    const file = box.dataset.file || String(new Date().getFullYear());
+    const karat = box.dataset.karat || '21';
+    const lang = box.dataset.lang === 'en' ? 'en' : 'ar';
+    const t = T[lang];
+    // Only a year or a year/month, and a known karat: nothing from the page goes into a URL or the DOM unchecked
+    if (!/^20\d\d(\/(0[1-9]|1[0-2]))?$/.test(file) || !KARATS.includes(karat)) return Promise.reject(new Error(`gramaty-chart: bad data-file "${file}" or data-karat "${karat}"`));
+    box.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    // Drawn at the box's real width, so the axis text stays readable on a phone
+    const W = Math.round(Math.max(300, Math.min(960, box.clientWidth || 640)));
+    const [yy, mm] = file.split('/');
+    const period = mm ? new Date(Date.UTC(+yy, mm - 1, 15)).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : yy;
+    const fmt = (n) => Number(n).toLocaleString('en-US');
+    return fetch(`${API}${file}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((d) => {
+        const monthly = Array.isArray(d.months);
+        const rows = (monthly ? d.months : d.days)
+          .map((x) => ({ label: monthly ? x.month : x.date, value: x.prices && x.prices[karat] && x.prices[karat].close }))
+          .filter((x) => typeof x.value === 'number');
+        if (rows.length < 2) throw new Error('not enough points');
+        const values = rows.map((x) => x.value);
+        const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
+        const x = (i) => PAD.left + (i * (W - PAD.left - PAD.right)) / (rows.length - 1);
+        const y = (v) => PAD.top + ((hi - v) * (H - PAD.top - PAD.bottom)) / span;
+        const line = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r.value).toFixed(1)}`).join('');
+        const title = t.title(t.karat(karat), period, monthly);
+
+        const svg = el(SVG, 'svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': `${title}: ${fmt(values[0])} → ${fmt(values[values.length - 1])} ${t.unit}` });
+        svg.style.cssText = 'display:block;direction:ltr;font:12px system-ui,sans-serif';
+        svg.append(el(SVG, 'title', {}, title));
+        for (const v of [hi, lo]) {
+          svg.append(el(SVG, 'line', { x1: PAD.left, x2: W - PAD.right, y1: y(v), y2: y(v), stroke: '#ddd' }));
+          svg.append(el(SVG, 'text', { x: PAD.left - 6, y: y(v) + 4, 'text-anchor': 'end', fill: '#666' }, fmt(v)));
+        }
+        svg.append(el(SVG, 'path', { d: `${line}L${x(rows.length - 1)},${H - PAD.bottom}L${PAD.left},${H - PAD.bottom}Z`, fill: 'rgba(201,147,46,.12)' }));
+        svg.append(el(SVG, 'path', { d: line, fill: 'none', stroke: '#B07A12', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+        const last = rows.length - 1;
+        svg.append(el(SVG, 'circle', { cx: x(last), cy: y(rows[last].value), r: 4, fill: '#B07A12' }));
+        svg.append(el(SVG, 'text', { x: PAD.left, y: H - 10, fill: '#666' }, rows[0].label));
+        svg.append(el(SVG, 'text', { x: W - PAD.right, y: H - 10, 'text-anchor': 'end', fill: '#666' }, rows[last].label));
+
+        // The source link is the license's one condition: it points at the page with the same numbers
+        const source = el(null, 'p', { class: 'gramaty-source' });
+        source.style.cssText = 'margin:6px 0 0;font-size:13px;color:#666';
+        source.append(el(null, 'a', { href: d.attribution.url }, lang === 'ar' ? d.attribution.text_ar : d.attribution.text_en));
+        box.replaceChildren(el(null, 'strong', {}, title), svg, source);
+      })
+      .catch((e) => {
+        box.replaceChildren(el(null, 'p', {}, t.fail));
+        throw e;
+      });
+  }
+
+  for (const box of document.querySelectorAll('.gramaty-chart')) draw(box).catch((e) => console.error(e));
+})();
+</script>
+</body>
+</html>

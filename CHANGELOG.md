@@ -2,6 +2,11 @@
 
 All notable changes to the Gramaty Egypt Gold Price API. `v1` only ever gains fields; see the stability promise in the README.
 
+## 2026-12-18
+
+- New example: a gold price chart for any web page (`examples/chart.html`): one `<div>` and one script, no library,
+  drawn from a year or month archive file, with the required source link. No field changed.
+
 ## 2026-12-17
 
 - New ready-made examples: an MCP server for AI tools (`mcp/`), a WordPress plugin, a Google Sheets function, a Colab notebook

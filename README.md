@@ -20,7 +20,7 @@ every minute during market hours, and a **daily archive since 2016-03-03**. No s
 
 | You are | Start with |
 |---|---|
-| A website or blog owner | The [WordPress plugin](examples/wordpress/gramaty-gold-price.php) (`[gramaty_gold]`) |
+| A website or blog owner | The [WordPress plugin](examples/wordpress/gramaty-gold-price.php) (`[gramaty_gold]`), or a [price chart](examples/chart.html) for any page (one `<div>` + one script, no library) |
 | A journalist or researcher | The Gramaty page of each day, and the [ready citation](#citing-gramaty) |
 | Working in a spreadsheet | [Google Sheets](examples/google-sheets.gs) (`=GRAMATY("21")`) or [Excel Power Query](examples/excel-month.pq) |
 | A developer | [curl](examples/curl.sh), [Python](examples/latest.py), [JavaScript](examples/latest.mjs), [`openapi.json`](openapi.json), [Postman](postman/gramaty.postman_collection.json) |
