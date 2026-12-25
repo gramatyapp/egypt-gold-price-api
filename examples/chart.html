@@ -3,8 +3,8 @@
   Gold price chart for any web page, from the Gramaty API (https://gramaty.app/api).
   No library, no key, no build step: copy the <div> and the <script> into your page.
 
-  data-file   a year ("2025") or a month ("2025/12"): a year draws each month's close, a month each day's close
-  data-karat  24, 22, 21 (default), 18, 14 or gold_pound
+  data-file   "all" (each year's close since 1996), a year ("2025", each month's close) or a month ("2025/12", each day's close)
+  data-karat  24, 22, 21 (default), 18, 14 or gold_pound ("all" is 21k, Egypt's reference karat)
   data-lang   ar (default) or en
 
   The "Source: Gramaty" link under the chart is required by the data license (CC BY 4.0). Please keep it.
@@ -19,6 +19,7 @@
 <body style="font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px">
 <style>.gramaty-chart{margin-bottom:32px}</style>
 
+<div class="gramaty-chart" data-file="all" data-lang="ar"></div>
 <div class="gramaty-chart" data-file="2025" data-karat="21" data-lang="ar"></div>
 <div class="gramaty-chart" data-file="2025/12" data-karat="24" data-lang="en"></div>
 
@@ -29,8 +30,8 @@
   const SVG = 'http://www.w3.org/2000/svg';
   const H = 300, PAD = { top: 24, right: 16, bottom: 34, left: 64 };
   const T = {
-    ar: { karat: (k) => (k === 'gold_pound' ? 'الجنيه الذهب' : `عيار ${k}`), title: (k, f, m) => `سعر الذهب ${k} في ${f} (${m ? 'إغلاق كل شهر' : 'إغلاق كل يوم'})`, unit: 'جنيه', fail: 'تعذّر تحميل الأسعار' },
-    en: { karat: (k) => (k === 'gold_pound' ? 'Gold pound' : `${k}k gold`), title: (k, f, m) => `${k} price in Egypt, ${f} (${m ? 'monthly close' : 'daily close'})`, unit: 'EGP', fail: 'Could not load the prices' },
+    ar: { karat: (k) => (k === 'gold_pound' ? 'الجنيه الذهب' : `عيار ${k}`), title: (k, when, each) => `سعر الذهب ${k} في ${when} (إغلاق كل ${each})`, since: (y) => `مصر منذ ${y}`, each: { years: 'سنة', months: 'شهر', days: 'يوم' }, unit: 'جنيه', fail: 'تعذّر تحميل الأسعار' },
+    en: { karat: (k) => (k === 'gold_pound' ? 'Gold pound' : `${k}k gold`), title: (k, when, each) => `${k} price in Egypt${when.startsWith(' ') ? '' : ', '}${when} (${each} close)`, since: (y) => ` since ${y}`, each: { years: 'yearly', months: 'monthly', days: 'daily' }, unit: 'EGP', fail: 'Could not load the prices' },
   };
   const el = (ns, tag, attrs, text) => {
     const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
@@ -44,20 +45,23 @@
     const karat = box.dataset.karat || '21';
     const lang = box.dataset.lang === 'en' ? 'en' : 'ar';
     const t = T[lang];
-    // Only a year or a year/month, and a known karat: nothing from the page goes into a URL or the DOM unchecked
-    if (!/^20\d\d(\/(0[1-9]|1[0-2]))?$/.test(file) || !KARATS.includes(karat)) return Promise.reject(new Error(`gramaty-chart: bad data-file "${file}" or data-karat "${karat}"`));
+    // Only "all", a year or a year/month, and a known karat: nothing from the page goes into a URL or the DOM unchecked
+    const all = file === 'all';
+    if (!(all ? karat === '21' : /^(199[6-9]|20\d\d)(\/(0[1-9]|1[0-2]))?$/.test(file) && KARATS.includes(karat))) return Promise.reject(new Error(`gramaty-chart: bad data-file "${file}" or data-karat "${karat}"`));
     box.dir = lang === 'ar' ? 'rtl' : 'ltr';
     // Drawn at the box's real width, so the axis text stays readable on a phone
     const W = Math.round(Math.max(300, Math.min(960, box.clientWidth || 640)));
     const [yy, mm] = file.split('/');
     const period = mm ? new Date(Date.UTC(+yy, mm - 1, 15)).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : yy;
     const fmt = (n) => Number(n).toLocaleString('en-US');
-    return fetch(`${API}${file}.json`)
+    return fetch(`${API}${all ? 'index' : file}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((d) => {
-        const monthly = Array.isArray(d.months);
-        const rows = (monthly ? d.months : d.days)
-          .map((x) => ({ label: monthly ? x.month : x.date, value: x.prices && x.prices[karat] && x.prices[karat].close }))
+        // The index lists the years, a year file its months, a month file its days. The running year shows its latest close
+        const kind = ['years', 'months', 'days'].find((k) => Array.isArray(d[k]));
+        const rows = d[kind]
+          .map((x) => ({ label: x.year || x.month || x.date, price: all ? x.prices_21k : x.prices && x.prices[karat] }))
+          .map((x) => ({ label: x.label, value: x.price && x.price.close }))
           .filter((x) => typeof x.value === 'number');
         if (rows.length < 2) throw new Error('not enough points');
         const values = rows.map((x) => x.value);
@@ -65,7 +69,7 @@
         const x = (i) => PAD.left + (i * (W - PAD.left - PAD.right)) / (rows.length - 1);
         const y = (v) => PAD.top + ((hi - v) * (H - PAD.top - PAD.bottom)) / span;
         const line = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r.value).toFixed(1)}`).join('');
-        const title = t.title(t.karat(karat), period, monthly);
+        const title = t.title(t.karat(karat), all ? t.since(rows[0].label) : period, t.each[kind]);
 
         const svg = el(SVG, 'svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': `${title}: ${fmt(values[0])} → ${fmt(values[values.length - 1])} ${t.unit}` });
         svg.style.cssText = 'display:block;direction:ltr;font:12px system-ui,sans-serif';

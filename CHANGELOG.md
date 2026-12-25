@@ -2,6 +2,25 @@
 
 All notable changes to the Gramaty Egypt Gold Price API. `v1` only ever gains fields; see the stability promise in the README.
 
+## 2026-12-25
+
+- The archive now starts on 1996-01-01 (it started on 2016-03-03), with the same URLs and fields. The files for 2016,
+  March 2016 and its first week now include the days before, and `/v1/archive/2016/03/03.json` now has a previous day.
+- Prices before 2003 have two decimals for the calculated karats and one for the gold pound, so buy and sell never round to
+  the same number.
+- `openapi.json` 1.1.0: clear operation names (`getLatest`, `getArchiveIndex`, `getArchiveYear`, `getArchiveMonth`,
+  `getArchiveDay`, `getArchiveWeek`). If you generated a client from the old file, its method names change when you regenerate it.
+  The schemas no longer forbid extra fields, because v1 may gain some.
+- `more_on_gramaty` gained links: gold bars and coins, the gold encyclopedia, the studio, the Android app's guide and the status page.
+- A guessed address now helps instead of refusing: `/v1/prices`, `/v1/today` and `/latest` lead to `latest.json`, `/v1/archive/` and
+  `/v1/history` to `index.json`, a date without `.json` to its file, and any other address under `/v1` to the guide, `llms.txt`.
+- A browser page that sends extra headers with its request (a CORS preflight) now gets an answer.
+- MCP server 1.1.0: a week tool, an all-years tool, and the credit line in Arabic too.
+- Examples: `chart.html` draws every year since 1996 (`data-file="all"`), `=GRAMATY_YEARS()` in Google Sheets, `month_to_csv.py`
+  takes a range of months, and the Colab notebook charts all the years and saves any period day by day.
+- `CITATION.cff` for the «Cite this repository» button, and the data license (CC BY 4.0) in its own file, `LICENSE-DATA`.
+- The documentation is now two pages: [English](https://gramaty.app/api/en) and [Arabic](https://gramaty.app/api).
+
 ## 2026-12-18
 
 - New example: a gold price chart for any web page (`examples/chart.html`): one `<div>` and one script, no library,

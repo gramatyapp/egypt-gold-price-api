@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use these prices, please cite Gramaty and link the page of the number you quote."
+type: dataset
+title: "Gramaty: gold prices in Egypt, live and daily since 1996"
+abstract: >-
+  Gold prices in Egypt in Egyptian pounds (EGP) for 24k, 22k, 21k, 18k, 14k and the gold pound: the live price every
+  minute during market hours, and a daily archive (open, high, low and close) since 1996-01-01, as free JSON files.
+authors:
+  - name: "Gramaty"
+    website: "https://gramaty.app"
+url: "https://gramaty.app/prices/archive"
+repository-code: "https://github.com/gramatyapp/egypt-gold-price-api"
+license: CC-BY-4.0
+version: 1.2.0
+date-released: 2026-12-25
+keywords:
+  - gold price
+  - Egypt
+  - EGP
+  - 21k gold
+  - historical prices
+  - open data

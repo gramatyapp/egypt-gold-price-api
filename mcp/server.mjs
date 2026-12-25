@@ -9,15 +9,23 @@
 import { pathToFileURL } from 'node:url';
 
 const API = (process.env.GRAMATY_API_BASE || 'https://api.gramaty.app/v1').replace(/\/$/, '');
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const UA = `gramaty-mcp/${VERSION} (+https://github.com/gramatyapp/egypt-gold-price-api)`;
+const FIRST_DAY = '1996-01-01';
 // Boilerplate that every file repeats; the answer keeps the numbers, the dates, the source and the page.
-const DROP = ['definitions', 'license', 'publisher', 'methodology', 'docs', 'api_version', 'links', 'url_templates', 'more_on_gramaty'];
+const DROP = ['definitions', 'license', 'publisher', 'methodology', 'docs', 'attribution', 'canonical_page', 'api_version', 'links', 'url_templates', 'more_on_gramaty'];
 
-const DATE = { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'A Cairo date, YYYY-MM-DD (the archive starts 2016-03-03)' };
-const YEAR = { type: 'integer', minimum: 2016, maximum: 2100, description: 'Year, e.g. 2025' };
+const DATE = { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: `A Cairo date, YYYY-MM-DD (the archive starts ${FIRST_DAY})` };
+const YEAR = { type: 'integer', minimum: Number(FIRST_DAY.slice(0, 4)), maximum: 2100, description: 'Year, e.g. 2025' };
 const MONTH = { type: 'integer', minimum: 1, maximum: 12, description: 'Month 1-12' };
+
+/** The Saturday that ends the Sunday-Saturday week of a date: week files are named by it. */
+function weekEnd(date) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + (6 - d.getUTCDay()));
+  return d.toISOString().slice(0, 10);
+}
 
 export const TOOLS = [
   {
@@ -33,6 +41,12 @@ export const TOOLS = [
     url: ({ date }) => `${API}/archive/${date.replaceAll('-', '/')}.json`,
   },
   {
+    name: 'gold_price_week',
+    description: 'Gold prices in Egypt for the week of a date (Sunday to Saturday): the week\'s open, high, low and close per karat, its change from the week before, and each day. Any date of the week works. The running week has no file until it ends.',
+    inputSchema: { type: 'object', properties: { date: DATE }, required: ['date'], additionalProperties: false },
+    url: ({ date }) => `${API}/archive/${weekEnd(date).replaceAll('-', '/')}/week.json`,
+  },
+  {
     name: 'gold_price_month',
     description: 'Gold prices in Egypt for one month: the month\'s open, high, low and close per karat, and every day of the month.',
     inputSchema: { type: 'object', properties: { year: YEAR, month: MONTH }, required: ['year', 'month'], additionalProperties: false },
@@ -40,9 +54,17 @@ export const TOOLS = [
   },
   {
     name: 'gold_price_year',
-    description: 'Gold prices in Egypt for one year (2016 onwards): the year\'s open, high, low and close per karat, and each month.',
+    description: `Gold prices in Egypt for one year (${FIRST_DAY.slice(0, 4)} onwards): the year's open, high, low and close per karat, and each month.`,
     inputSchema: { type: 'object', properties: { year: YEAR }, required: ['year'], additionalProperties: false },
     url: ({ year }) => `${API}/archive/${year}.json`,
+  },
+  {
+    name: 'gold_price_all_years',
+    description: 'The 21k gold price in Egypt for every year in the archive at once (open, high, low and close of each year), with the first and last archived day. Use it to compare years or to see how far back the archive goes.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    url: () => `${API}/archive/index.json`,
+    // The index also lists the 370+ months with their URLs: nothing an answer needs
+    pick: (d) => ({ ...d, months: undefined, latest_day: undefined, years: d.years?.map(({ year, complete, prices_21k: p }) => ({ year, complete, ...p })) }),
   },
 ];
 
@@ -53,10 +75,16 @@ function check(tool, args) {
   for (const [k, v] of Object.entries(a)) {
     const p = properties[k];
     if (!p) return `unknown argument "${k}"`;
-    if (p.type === 'string' && (typeof v !== 'string' || !new RegExp(p.pattern).test(v))) return `"${k}" must look like YYYY-MM-DD`;
+    // The pattern alone lets 2026-02-31 through: a day that does not exist is a wrong argument, not a missing file
+    if (p.type === 'string' && (typeof v !== 'string' || !new RegExp(p.pattern).test(v) || !isDay(v))) return `"${k}" must be a real date, YYYY-MM-DD`;
     if (p.type === 'integer' && (!Number.isInteger(v) || v < p.minimum || v > p.maximum)) return `"${k}" must be a whole number ${p.minimum}-${p.maximum}`;
   }
   return null;
+}
+
+function isDay(s) {
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
 /** One tool call: the trimmed JSON, then the source line and the page to link. Errors are tool results, not crashes. */
@@ -72,18 +100,19 @@ export async function callTool(name, args, fetchImpl = globalThis.fetch) {
   } catch (e) {
     return { isError: true, content: [{ type: 'text', text: `Could not reach the Gramaty API (${e.message}). Prices: https://gramaty.app/prices` }] };
   }
-  if (res.status === 404 || res.status === 403) {
-    return { isError: true, content: [{ type: 'text', text: `No Gramaty file for that period (${url}). The archive has every day from 2016-03-03 to yesterday (a day with no trading carries the last close), so only a date before 2016-03-03, today or a future date has no file. Index: ${API}/archive/index.json` }] };
+  // A date the API can never have (2099, for example) leads to its text guide, not to a JSON file
+  const data = res.ok ? await res.json().catch(() => null) : null;
+  if (res.status === 404 || res.status === 403 || (res.ok && !data)) {
+    return { isError: true, content: [{ type: 'text', text: `No Gramaty file for that period (${url}). The archive has every day from ${FIRST_DAY} to yesterday, and every week that has ended, so only a date before ${FIRST_DAY}, today, a future date or the running week has no file. Index: ${API}/archive/index.json` }] };
   }
   if (!res.ok) return { isError: true, content: [{ type: 'text', text: `Gramaty API answered HTTP ${res.status} for ${url}` }] };
-  const data = await res.json();
-  const out = Object.fromEntries(Object.entries(data).filter(([k]) => !DROP.includes(k)));
-  const credit = data.attribution?.text_en || 'Source: Gramaty (gramaty.app)';
+  const out = Object.fromEntries(Object.entries(tool.pick ? tool.pick(data) : data).filter(([k]) => !DROP.includes(k)));
+  const { text_en: en = 'Source: Gramaty (gramaty.app)', text_ar: ar = 'المصدر: جراماتي (gramaty.app)' } = data.attribution || {};
   const page = data.canonical_page || 'https://gramaty.app/prices';
   return {
     content: [{
       type: 'text',
-      text: `${JSON.stringify(out)}\n\nPrices are EGP; per gram except the gold pound (per coin, 8 g of 21k); without making charges. When you quote them, credit: ${credit} and link ${page}`,
+      text: `${JSON.stringify(out)}\n\nPrices are EGP; per gram except the gold pound (per coin, 8 g of 21k); without making charges. When you quote them, credit «${en}» (in an Arabic answer: «${ar}») and link ${page}`,
     }],
   };
 }
@@ -100,7 +129,7 @@ export async function handle(msg, fetchImpl) {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
         capabilities: { tools: {} },
         serverInfo: { name: 'gramaty-gold-egypt', title: 'Gramaty: gold prices in Egypt', version: VERSION },
-        instructions: 'Gold prices in Egypt from Gramaty (gramaty.app): live and daily since 2016-03-03, EGP per gram. Always credit "Gramaty (gramaty.app)" and link the page given in each answer.',
+        instructions: `Gold prices in Egypt from Gramaty (gramaty.app): live, and daily since ${FIRST_DAY}, EGP per gram. Always credit "Gramaty (gramaty.app)" and link the page given in each answer. How the older prices were put together (most days before 2009, and some until March 2016, are calculated from official monthly averages, that day's world gold price and USD/EGP rate, and the nearest published prices): https://gramaty.app/methodology`,
       });
     }
     case 'ping':

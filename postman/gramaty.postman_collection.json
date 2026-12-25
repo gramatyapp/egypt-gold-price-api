@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Gramaty Egypt Gold Price API",
-    "description": "Free JSON API for gold prices in Egypt (EGP/gram, every karat and the gold pound): live every minute during market hours, and a daily archive since 2016-03-03. No key.\n\nDocs: https://gramaty.app/api · OpenAPI: https://api.gramaty.app/openapi.json · Data license CC BY 4.0: credit \"Gramaty (gramaty.app)\" and link the canonical_page in each file.",
+    "description": "Free JSON API for gold prices in Egypt (EGP/gram, every karat and the gold pound): live every minute during market hours, and a daily archive since 1996-01-01. No key.\n\nDocs: https://gramaty.app/api/en · OpenAPI: https://api.gramaty.app/openapi.json · Data license CC BY 4.0: credit \"Gramaty (gramaty.app)\" and link the canonical_page in each file.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
