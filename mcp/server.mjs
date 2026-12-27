@@ -9,7 +9,7 @@
 import { pathToFileURL } from 'node:url';
 
 const API = (process.env.GRAMATY_API_BASE || 'https://api.gramaty.app/v1').replace(/\/$/, '');
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const UA = `gramaty-mcp/${VERSION} (+https://github.com/gramatyapp/egypt-gold-price-api)`;
 const FIRST_DAY = '1996-01-01';
@@ -36,7 +36,7 @@ export const TOOLS = [
   },
   {
     name: 'gold_price_on_day',
-    description: 'Gold price in Egypt on one past day: open, high, low and close (buy) and the sell price at close, for every karat and the gold pound, and the change from the previous day.',
+    description: 'Gold price in Egypt on one day, past or today: open, high, low and close (buy) and the sell price at close, for every karat and the gold pound, and the change from the previous day. Today is marked complete: false until its market closes: buy and sell are the price now, and there is no close yet.',
     inputSchema: { type: 'object', properties: { date: DATE }, required: ['date'], additionalProperties: false },
     url: ({ date }) => `${API}/archive/${date.replaceAll('-', '/')}.json`,
   },
@@ -103,7 +103,7 @@ export async function callTool(name, args, fetchImpl = globalThis.fetch) {
   // A date the API can never have (2099, for example) leads to its text guide, not to a JSON file
   const data = res.ok ? await res.json().catch(() => null) : null;
   if (res.status === 404 || res.status === 403 || (res.ok && !data)) {
-    return { isError: true, content: [{ type: 'text', text: `No Gramaty file for that period (${url}). The archive has every day from ${FIRST_DAY} to yesterday, and every week that has ended, so only a date before ${FIRST_DAY}, today, a future date or the running week has no file. Index: ${API}/archive/index.json` }] };
+    return { isError: true, content: [{ type: 'text', text: `No Gramaty file for that period (${url}). The archive has every day from ${FIRST_DAY} to today, and every week that has ended, so only a date before ${FIRST_DAY}, a future date or the running week has no file. Index: ${API}/archive/index.json` }] };
   }
   if (!res.ok) return { isError: true, content: [{ type: 'text', text: `Gramaty API answered HTTP ${res.status} for ${url}` }] };
   const out = Object.fromEntries(Object.entries(tool.pick ? tool.pick(data) : data).filter(([k]) => !DROP.includes(k)));

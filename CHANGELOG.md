@@ -2,6 +2,15 @@
 
 All notable changes to the Gramaty Egypt Gold Price API. `v1` only ever gains fields; see the stability promise in the README.
 
+## 2026-12-27
+
+- Today's date now has a file at its own address: `/v1/archive/{yyyy}/{mm}/{dd}.json` has the price now in `buy` and `sell`, the day's
+  open, high and low so far, and `"complete": false`. `close` and `close_sell` are `null` until the gold market closes, and the finished
+  day takes the same address just after midnight, Cairo time. No field changed in the files of finished days.
+- `openapi.json` 1.2.0 describes it (`DayInProgress`).
+- MCP server 1.2.0: the day tool answers for today too.
+- Day and week files are now cached for one day in their first week, then for a year.
+
 ## 2026-12-25
 
 - The archive now starts on 1996-01-01 (it started on 2016-03-03), with the same URLs and fields. The files for 2016,

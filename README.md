@@ -69,10 +69,11 @@ curl -s https://api.gramaty.app/v1/archive/index.json | jq -r '.years[] | [.year
 | `/v1/archive/index.json` | Every year since 1996 with its 21k open, high, low and close, the list of months, and the URL templates | 10 minutes |
 | `/v1/archive/{yyyy}.json` | A year and its months | 1 year once complete, 1 hour for the current year |
 | `/v1/archive/{yyyy}/{mm}.json` | A month with every day | 1 year once complete, 1 hour for the current month |
-| `/v1/archive/{yyyy}/{mm}/{dd}.json` | A day | 1 year (never changes) |
-| `/v1/archive/{yyyy}/{mm}/{dd}/week.json` | A Sunday–Saturday week (`dd` = Saturday) | 1 year (never changes) |
+| `/v1/archive/{yyyy}/{mm}/{dd}.json` | A day, today included | 1 minute for today, 1 day in its first week, then 1 year |
+| `/v1/archive/{yyyy}/{mm}/{dd}/week.json` | A Sunday–Saturday week (`dd` = Saturday) | 1 day in its first week, then 1 year |
 
-Each new day is added at night, after the gold market closes. A day that has no file yet returns `404`.
+Today's date has a file too: the price now in `buy` and `sell`, the day's open, high and low so far, and `"complete": false`. The
+finished day, with its close, takes the same address just after midnight, Cairo time. A date after today returns `404`.
 A guessed address such as `/v1/prices`, or a date without `.json`, takes you to the right file; any other address under
 `/v1` takes you to the plain-text guide, `llms.txt`. If your code builds addresses, check that the answer is JSON.
 
