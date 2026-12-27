@@ -135,7 +135,7 @@ For a paper or a thesis, use **Cite this repository** in the About box of the [r
 No limits, no key and no daily cap: build on it directly from your site, blog or app.
 
 1. **Archive:** call the files whenever you need them; there is no need to keep a copy. Their URLs never change,
-   and finished files are cached for a year, so they come back fast every time.
+   and finished files are cached, so they come back fast every time.
 2. **Live price:** from a browser page call `latest.json` directly (CORS is open). From your own server request it
    at most once a minute; it never changes faster.
 3. Send a `User-Agent` that names your app, so we can reach you before any change.
