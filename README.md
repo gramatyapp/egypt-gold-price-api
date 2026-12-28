@@ -82,14 +82,12 @@ A guessed address such as `/v1/prices`, or a date without `.json`, takes you to 
 - **`buy`** = what the customer pays the shop (the higher number). **`sell`** = what the shop pays the customer (the lower number).
 - Prices are EGP per gram of raw gold, **without making charges**; the gold pound is per coin (8 g of 21k).
 - In archive files `open`/`high`/`low`/`close` are buy prices and `close_sell` is the sell price at close.
-- 21k is Egypt's reference karat. In the archive the other karats are 21k × karat ÷ 21 (one decimal before 2023, two before 2003);
-  since 2026-11-03 each karat's close is the market's own published price. The field `other_karats` says which.
-- The older prices: most days before 2009, and some until March 2016, are calculated from official monthly averages, that
-  day's world gold price and USD/EGP rate, and the nearest published prices. [How](https://gramaty.app/methodology).
+- 21k is Egypt's reference karat: the gold market prices the others from it (21k × karat ÷ 21). The field `other_karats` says how
+  a file gives them: as published (`published`, `close_published`) or by that rule (`derived_from_21k`).
 - Dates are Cairo dates (`YYYY-MM-DD`), times are UTC ISO 8601. Missing values are `null`, never omitted.
 - The gold market in Egypt is open every day of the week, 11 am to midnight Cairo time, and `checked_at` is renewed every
   minute while it is open. World markets are closed on Saturday and Sunday, so the price moves little on those two days.
-- How prices are collected and checked: https://gramaty.app/methodology
+- Where the prices of each period come from, and how they are checked (in Arabic): https://gramaty.app/methodology
 
 ## Beyond the API: the Gramaty pages and app
 

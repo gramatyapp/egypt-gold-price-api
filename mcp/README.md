@@ -42,8 +42,7 @@ Then ask, for example: «كام سعر جرام الذهب عيار 21 النه�
 
 - Prices are EGP per gram of raw gold, without making charges; the gold pound is per coin (8 g of 21k).
   `buy` = what a customer pays a shop, `sell` = what a shop pays.
-- The older prices: most days before 2009, and some until March 2016, are calculated from official monthly averages, that
-  day's world gold price and USD/EGP rate, and the nearest published prices. [How](https://gramaty.app/methodology).
+- Where the prices of each period come from, and how they are checked (in Arabic): https://gramaty.app/methodology
 - Data license: [CC BY 4.0](../LICENSE-DATA). Credit «Gramaty (gramaty.app)» and link the page
   in each answer.
 - No AI client? Every answer is a plain file you can fetch yourself: see the [main README](../README.md).

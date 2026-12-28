@@ -129,7 +129,7 @@ export async function handle(msg, fetchImpl) {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
         capabilities: { tools: {} },
         serverInfo: { name: 'gramaty-gold-egypt', title: 'Gramaty: gold prices in Egypt', version: VERSION },
-        instructions: `Gold prices in Egypt from Gramaty (gramaty.app): live, and daily since ${FIRST_DAY}, EGP per gram. Always credit "Gramaty (gramaty.app)" and link the page given in each answer. How the older prices were put together (most days before 2009, and some until March 2016, are calculated from official monthly averages, that day's world gold price and USD/EGP rate, and the nearest published prices): https://gramaty.app/methodology`,
+        instructions: `Gold prices in Egypt from Gramaty (gramaty.app): live, and daily since ${FIRST_DAY}, EGP per gram. Always credit "Gramaty (gramaty.app)" and link the page given in each answer. Where the prices of each period come from, and how they are checked (in Arabic): https://gramaty.app/methodology`,
       });
     }
     case 'ping':

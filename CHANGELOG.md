@@ -16,8 +16,7 @@ All notable changes to the Gramaty Egypt Gold Price API. `v1` only ever gains fi
 
 - The archive now starts on 1996-01-01 (it started on 2016-03-03), with the same URLs and fields. The files for 2016,
   March 2016 and its first week now include the days before, and `/v1/archive/2016/03/03.json` now has a previous day.
-- Prices before 2003 have two decimals for the calculated karats and one for the gold pound, so buy and sell never round to
-  the same number.
+- Prices before 2003 have two decimals, and one for the gold pound, so buy and sell never round to the same number.
 - `openapi.json` 1.1.0: clear operation names (`getLatest`, `getArchiveIndex`, `getArchiveYear`, `getArchiveMonth`,
   `getArchiveDay`, `getArchiveWeek`). If you generated a client from the old file, its method names change when you regenerate it.
   The schemas no longer forbid extra fields, because v1 may gain some.
